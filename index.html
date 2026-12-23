@@ -542,7 +542,7 @@
 
   <section aria-labelledby="parcerias">
     <h2 id="parcerias">Parcerias</h2>
-    <p class="section-note">Negócios amigos aqui de Esposende. Deslize as fotos de cada cartão e toque no botão para abrir o Instagram de cada um.</p>
+    <p class="section-note">Negócios amigos aqui de Esposende. As fotos de cada cartão passam sozinhas — também pode deslizar ou usar as setas. Toque no botão para abrir o Instagram de cada um.</p>
     <div class="partners">
       <article class="partner">
         <a class="partner-head" href="https://www.instagram.com/amei.pastelaria.artesanal/" target="_blank" rel="noopener" aria-label="Amei Pastelaria Artesanal no Instagram">
@@ -665,7 +665,7 @@
 <script>
 (function () {
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.querySelectorAll("[data-carousel]").forEach(function (carousel) {
+  document.querySelectorAll("[data-carousel]").forEach(function (carousel, carouselIndex) {
     var viewport = carousel.querySelector(".carousel-viewport");
     var slides = carousel.querySelectorAll(".carousel-slide");
     var prev = carousel.querySelector(".carousel-btn.prev");
@@ -673,22 +673,47 @@
     var dots = carousel.querySelectorAll(".carousel-dot");
     var index = 0;
 
+    /* As fotos correm sozinhas de 5 em 5 segundos, em ciclo.
+       Pausam enquanto o cartão está fora do ecrã, com o rato ou o
+       foco por cima, ou a ser tocado/arrastado; qualquer toque nas
+       setas ou nos pontos recomeça a contagem. Quem prefere menos
+       movimento (prefers-reduced-motion) fica sem avanço automático.
+       O arranque de cada cartão é desfasado 1s para não mudarem
+       todos ao mesmo tempo. */
+    var autoTimer = null;
+    var inView = !("IntersectionObserver" in window);
+    var hovered = false, focused = false, touching = false;
+
+    function autoPaused() {
+      return reduced || document.hidden || !inView || hovered || focused || touching;
+    }
+    function scheduleAuto(delay) {
+      window.clearTimeout(autoTimer);
+      if (reduced || slides.length < 2) return;
+      autoTimer = window.setTimeout(function () {
+        if (autoPaused()) { scheduleAuto(1000); return; }
+        goTo(index + 1);
+      }, delay);
+    }
+    function restartAuto() { scheduleAuto(5000); }
+
     function render() {
       dots.forEach(function (dot, i) {
         dot.classList.toggle("active", i === index);
         if (i === index) dot.setAttribute("aria-current", "true");
         else dot.removeAttribute("aria-current");
       });
-      prev.disabled = index === 0;
-      next.disabled = index === slides.length - 1;
+      prev.disabled = slides.length < 2;
+      next.disabled = slides.length < 2;
     }
     function goTo(i) {
-      index = Math.max(0, Math.min(slides.length - 1, i));
+      index = ((i % slides.length) + slides.length) % slides.length;
       viewport.scrollTo({
         left: index * viewport.clientWidth,
         behavior: reduced ? "auto" : "smooth"
       });
       render();
+      restartAuto();
     }
     prev.addEventListener("click", function () { goTo(index - 1); });
     next.addEventListener("click", function () { goTo(index + 1); });
@@ -736,7 +761,29 @@
       img.addEventListener("dragstart", function (e) { e.preventDefault(); });
     });
 
+    /* Pausas do avanço automático */
+    carousel.addEventListener("mouseenter", function () { hovered = true; });
+    carousel.addEventListener("mouseleave", function () { hovered = false; restartAuto(); });
+    carousel.addEventListener("focusin", function () { focused = true; });
+    carousel.addEventListener("focusout", function (e) {
+      if (!carousel.contains(e.relatedTarget)) { focused = false; restartAuto(); }
+    });
+    carousel.addEventListener("pointerdown", function () { touching = true; });
+    ["pointerup", "pointercancel"].forEach(function (type) {
+      carousel.addEventListener(type, function () { touching = false; restartAuto(); });
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) restartAuto();
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        if (inView) scheduleAuto(5000 + carouselIndex * 1000);
+      }, { threshold: 0.25 }).observe(carousel);
+    }
+
     render();
+    scheduleAuto(5000 + carouselIndex * 1000);
   });
 })();
 </script>
