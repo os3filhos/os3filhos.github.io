@@ -92,16 +92,16 @@
   .btn-wa svg{width:24px;height:24px;flex:none}
   .btn-ig{
     display:inline-flex;align-items:center;gap:10px;
-    background:linear-gradient(45deg,#feda75 0%,#fa7e1e 25%,#d62976 55%,#962fbf 80%,#4f5bd5 100%);
-    color:#fff;text-decoration:none;
-    font-weight:800;font-size:1.05rem;
+    background:var(--surface);border:1.5px solid var(--line);
+    color:var(--teal-deep);text-decoration:none;
+    font-weight:700;font-size:1.05rem;
     padding:15px 26px;border-radius:999px;min-height:54px;
-    box-shadow:0 10px 24px rgba(214,41,118,.35);
-    transition:filter .15s ease, transform .15s ease;
+    transition:background .15s ease, border-color .15s ease, transform .15s ease;
   }
-  .btn-ig:hover{filter:brightness(.92)}
+  .btn-ig:hover{background:var(--sun-soft);border-color:var(--sun)}
   .btn-ig:active{transform:scale(.98)}
-  .btn-ig svg{width:24px;height:24px;flex:none}
+  .btn-ig:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+  .btn-ig svg{width:22px;height:22px;flex:none;color:var(--egg)}
   .hero-photo{
     border-radius:180px 180px 24px 24px;overflow:hidden;
     box-shadow:var(--shadow);border:6px solid var(--surface);
@@ -257,19 +257,18 @@
   .partner .carousel-dot{width:18px;height:18px}
   .partner .handle{
     display:flex;align-items:center;justify-content:center;gap:7px;
-    background:linear-gradient(45deg,#feda75 0%,#fa7e1e 25%,#d62976 55%,#962fbf 80%,#4f5bd5 100%);
-    color:#fff;font-weight:800;font-size:.72rem;letter-spacing:-.01em;
+    background:var(--bg);border:1.5px solid var(--line);
+    color:var(--teal-deep);font-weight:700;font-size:.72rem;letter-spacing:-.01em;
     white-space:nowrap;text-decoration:none;
     padding:8px;min-height:38px;border-radius:999px;
     margin:auto 8px 10px;
-    box-shadow:0 10px 24px rgba(214,41,118,.32);
-    transition:filter .15s ease, transform .15s ease;
+    transition:background .15s ease, border-color .15s ease, transform .15s ease;
   }
-  .partner .handle:hover{filter:brightness(.92)}
+  .partner .handle:hover{background:var(--sun-soft);border-color:var(--sun)}
   .partner .handle:active{transform:scale(.98)}
-  .partner .handle:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+  .partner .handle:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
   .partner .handle-text{display:none}
-  .partner .handle svg{width:19px;height:19px;flex:none}
+  .partner .handle svg{width:19px;height:19px;flex:none;color:var(--egg)}
   @media (min-width:560px){
     .partners{gap:10px}
     .partner{border-radius:20px}
